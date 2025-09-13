@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Learning Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .assessment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .assessment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .skill-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .skill-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .skill-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .skill-btn.active {
+            background: linear-gradient(45deg, #10b981, #059669);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .difficulty-btn {
+            padding: 12px 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            background: white;
+            color: #6b7280;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn.active {
+            border-color: #6366f1;
+            background: #6366f1;
+            color: white;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #6366f1;
+        }
+
+        .question h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: #6366f1;
+            background: #f0f9ff;
+        }
+
+        .option.selected {
+            border-color: #6366f1;
+            background: #dbeafe;
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .option.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .score-display h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .skill-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .difficulty-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Code Learning Assessment</h1>
+            <p>Test your programming knowledge and track your progress</p>
+        </div>
+
+        <div class="assessment-card">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #374151;">Choose Your Assessment</h2>
+            
+            <div class="skill-selector">
+                <button class="skill-btn" data-skill="javascript">JavaScript</button>
+                <button class="skill-btn" data-skill="python">Python</button>
+                <button class="skill-btn" data-skill="html-css">HTML/CSS</button>
+                <button class="skill-btn" data-skill="algorithms">Algorithms</button>
+            </div>
+
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" data-difficulty="beginner">Beginner</button>
+                <button class="difficulty-btn" data-difficulty="intermediate">Intermediate</button>
+                <button class="difficulty-btn" data-difficulty="advanced">Advanced</button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div id="questionArea">
+                <div class="question-container active" id="welcomeScreen">
+                    <div style="text-align: center; padding: 40px;">
+                        <h3 style="color: #374151; margin-bottom: 20px;">Ready to Test Your Skills?</h3>
+                        <p style="color: #6b7280; margin-bottom: 30px;">Select a programming language and difficulty level to begin your assessment.</p>
+                        <button class="btn btn-primary" onclick="startAssessment()">Start Assessment</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls" id="controls" style="display: none;">
+                <button class="btn btn-secondary" onclick="previousQuestion()">Previous</button>
+                <span id="questionCounter">Question 1 of 5</span>
+                <button class="btn btn-primary" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSkill = 'javascript';
+        let currentDifficulty = 'beginner';
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let assessmentStarted = false;
+
+        const questions = {
+            javascript: {
+                beginner: [
+                    {
+                        question: "What is the correct way to declare a variable in JavaScript?",
+                        options: ["var myVar = 5;", "variable myVar = 5;", "v myVar = 5;", "declare myVar = 5;"],
+                        correct: 0,
+                        explanation: "Variables in JavaScript are declared using 'var', 'let', or 'const' keywords."
+                    },
+                    {
+                        question: "Which method is used to add an element to the end of an array?",
+                        options: ["append()", "push()", "add()", "insert()"],
+                        correct: 1,
+                        explanation: "The push() method adds elements to the end of an array and returns the new length."
+                    },
+                    {
+                        question: "What does the following code output?\n\nconsole.log(typeof 'Hello World');",
+                        code: "console.log(typeof 'Hello World');",
+                        options: ["'string'", "'text'", "'char'", "'Hello World'"],
+                        correct: 0,
+                        explanation: "The typeof operator returns 'string' for string literals and string objects."
+                    },
+                    {
+                        question: "How do you create a function in JavaScript?",
+                        options: ["function myFunction() {}", "create myFunction() {}", "def myFunction() {}", "func myFunction() {}"],
+                        correct: 0,
+                        explanation: "Functions in JavaScript are declared using the 'function' keyword."
+                    },
+                    {
+                        question: "Which operator is used for equality comparison in JavaScript?",
+                        options: ["=", "==", "===", "Both == and ==="],
+                        correct: 3,
+                        explanation: "Both == (loose equality) and === (strict equality) can be used, but === is preferred."
+                    }
+                ],
+                intermediate: [
+                    {
+                        question: "What is the output of this code?",
+                        code: "console.log(1 + '2' + 3);",
+                        options: ["6", "'123'", "'15'", "Error"],
+                        correct: 1,
+                        explanation: "JavaScript performs string concatenation from left to right: 1 + '2' = '12', then '12' + 3 = '123'."
+                    },
+                    {
+                        question: "What does 'this' refer to in a regular function call?",
+                        options: ["The function itself", "The global object", "undefined", "The caller"],
+                        correct: 1,
+                        explanation: "In non-strict mode, 'this' in a regular function call refers to the global object (window in browsers)."
+                    }
+                ]
+            },
+            python: {
+                beginner: [
+                    {
+                        question: "How do you create a list in Python?",
+                        options: ["list = []", "list = {}", "list = ()", "list = <>"],
+                        correct: 0,
+                        explanation: "Lists in Python are created using square brackets []."
+                    },
+                    {
+                        question: "Which function is used to get user input in Python?",
+                        options: ["get()", "input()", "read()", "scan()"],
+                        correct: 1,
+                        explanation: "The input() function reads a line from the user and returns it as a string."
+                    }
+                ]
+            },
+            "html-css": {
+                beginner: [
+                    {
+                        question: "Which HTML tag is used to create a hyperlink?",
+                        options: ["<link>", "<a>", "<href>", "<url>"],
+                        correct: 1,
+                        explanation: "The <a> (anchor) tag with the href attribute creates hyperlinks."
+                    },
+                    {
+                        question: "How do you select an element with id 'header' in CSS?",
+                        options: [".header", "#header", "header", "*header"],
+                        correct: 1,
+                        explanation: "In CSS, the # symbol is used to select elements by their ID."
+                    }
+                ]
+            },
+            algorithms: {
+                beginner: [
+                    {
+                        question: "What is the time complexity of linear search?",
+                        options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+                        correct: 2,
+                        explanation: "Linear search has O(n) time complexity as it may need to check every element."
+                    },
+                    {
+                        question: "Which data structure follows LIFO (Last In, First Out) principle?",
+                        options: ["Queue", "Stack", "Array", "Linked List"],
+                        correct: 1,
+                        explanation: "A stack follows the LIFO principle - the last element added is the first one removed."
+                    }
+                ]
+            }
+        };
+
+        // Event listeners for skill selection
+        document.querySelectorAll('.skill-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.skill-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentSkill = this.dataset.skill;
+            });
+        });
+
+        // Event listeners for difficulty selection
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentDifficulty = this.dataset.difficulty;
+            });
+        });
+
+        function startAssessment() {
+            assessmentStarted = true;
+            currentQuestion = 0;
+            userAnswers = [];
+            
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('controls').style.display = 'flex';
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const questionSet = questions[currentSkill][currentDifficulty];
+            if (!questionSet || currentQuestion >= questionSet.length) {
+                showResults();
+                return;
+            }
+
+            const question = questionSet[currentQuestion];
+            const questionArea = document.getElementById('questionArea');
+            
+            questionArea.innerHTML = `
+                <div class="question-container active">
+                    <div class="question">
+                        <h3>${question.question}</h3>
+                        ${question.code ? `<div class="code-block">${question.code}</div>` : ''}
+                        <div class="options">
+                            ${question.options.map((option, index) => 
+                                `<div class="option" onclick="selectOption(${index})" data-index="${index}">${option}</div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            updateProgress();
+            updateQuestionCounter();
+        }
+
+        function selectOption(index) {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector(`[data-index="${index}"]`).classList.add('selected');
+            userAnswers[currentQuestion] = index;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === undefined) {
+                alert('Please select an answer before proceeding.');
+                return;
+            }
+
+            currentQuestion++;
+            const questionSet = questions[currentSkill][currentDifficulty];
+            
+            if (currentQuestion >= questionSet.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const questionSet = questions[currentSkill][currentDifficulty];
+            const progress = ((currentQuestion + 1) / questionSet.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateQuestionCounter() {
+            const questionSet = questions[currentSkill][currentDifficulty];
+            document.getElementById('questionCounter').textContent = 
+                `Question ${currentQuestion + 1} of ${questionSet.length}`;
+        }
+
+        function showResults() {
+            const questionSet = questions[currentSkill][currentDifficulty];
+            let correct = 0;
+
+            userAnswers.forEach((answer, index) => {
+                if (answer === questionSet[index].correct) {
+                    correct++;
+                }
+            });
+
+            const percentage = Math.round((correct / questionSet.length) * 100);
+            let feedback = '';
+
+            if (percentage >= 90) {
+                feedback = '🎉 Excellent! You have a strong understanding of ' + currentSkill.toUpperCase() + '.';
+            } else if (percentage >= 70) {
+                feedback = '👍 Good job! You have a solid foundation, with room for improvement.';
+            } else if (percentage >= 50) {
+                feedback = '📚 Not bad! Keep studying and practicing to improve your skills.';
+            } else {
+                feedback = '🔄 Keep learning! Consider reviewing the basics before trying again.';
+            }
+
+            document.getElementById('questionArea').innerHTML = `
+                <div class="score-display">
+                    <h2>${correct}/${questionSet.length}</h2>
+                    <p style="font-size: 1.5rem; margin-bottom: 10px;">${percentage}%</p>
+                    <p style="font-size: 1.1rem;">${feedback}</p>
+                    <button class="btn" style="background: white; color: #374151; margin-top: 20px;" onclick="restartAssessment()">
+                        Take Another Assessment
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        function restartAssessment() {
+            assessmentStarted = false;
+            currentQuestion = 0;
+            userAnswers = [];
+            
+            document.getElementById('questionArea').innerHTML = `
+                <div class="question-container active" id="welcomeScreen">
+                    <div style="text-align: center; padding: 40px;">
+                        <h3 style="color: #374151; margin-bottom: 20px;">Ready to Test Your Skills?</h3>
+                        <p style="color: #6b7280; margin-bottom: 30px;">Select a programming language and difficulty level to begin your assessment.</p>
+                        <button class="btn btn-primary" onclick="startAssessment()">Start Assessment</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('controls').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
